@@ -6,6 +6,7 @@ import subprocess
 import sys
 import unittest
 import urllib.error
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from notebook_helpers import NOTEBOOK
@@ -62,3 +63,15 @@ class SetupTests(unittest.TestCase):
         with patch('urllib.request.urlopen', side_effect=urllib.error.HTTPError(
                 'https://pypi.org', 503, 'Unavailable', {}, None)):
             self.namespace['check_internet']()
+
+
+class LaunchTests(unittest.TestCase):
+    def test_cuda_graph_setting_reaches_wgp(self):
+        notebook = json.loads(NOTEBOOK.read_text())
+        source = ''.join(notebook['cells'][-1]['source'])
+        paths = dict.fromkeys(('WAN_CACHE_DIR', 'WAN_OUTPUTS_DIR', 'WAN2GP_ROOT'), Path('/tmp'))
+        with patch('subprocess.Popen') as launch, patch('threading.Thread'), patch('builtins.print'):
+            launch.return_value.stdout.readline.return_value = ''
+            exec(source, paths)
+        self.assertIn('wgp.py', launch.call_args.args[0])
+        self.assertEqual(launch.call_args.kwargs['env']['MMGP_GRAPH_DROP'], '0')
