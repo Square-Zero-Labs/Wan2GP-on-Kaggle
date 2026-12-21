@@ -35,6 +35,12 @@ Keep the final launch cell running while using the UI. Stopping that cell stops 
 - If GPU options are grayed out, check Kaggle phone verification and GPU quota.
 - If Kaggle changes its base image or GPU availability, restart the session and rerun the notebook from the top.
 
+### CUDA graph errors
+
+If you see `cudaGraphInstantiate failed: operation not supported` in an older copy, stop Step 7 and rerun it with the updated launch cell. It sets `MMGP_GRAPH_DROP=0` so PyTorch manages CUDA graph executables. This can use more VRAM when switching models.
+
+If the error persists, go to **Configuration → Performance**, set **Transformer Compilation** to **Disabled**, save and retry. Leave the generation's compilation override at **Default**.
+
 ## 🛠️ Related Tools
 
 👉 Free tools for preparing assets and refining generated clips, including video background removal, frame interpolation, voice conversion and masking are available at [Fuzz Puppy](https://fuzzpuppy.com).
